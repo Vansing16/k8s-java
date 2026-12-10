@@ -1,0 +1,6 @@
+/home/hkosalkarona/workspaces/devops-lab/backend-product-service/src/main/java/com/devopslab/product/ProductServiceApplication.java
+/home/hkosalkarona/workspaces/devops-lab/backend-product-service/src/main/java/com/devopslab/product/config/OpenApiConfig.java
+/home/hkosalkarona/workspaces/devops-lab/backend-product-service/src/main/java/com/devopslab/product/controller/ProductController.java
+/home/hkosalkarona/workspaces/devops-lab/backend-product-service/src/main/java/com/devopslab/product/model/Product.java
+/home/hkosalkarona/workspaces/devops-lab/backend-product-service/src/main/java/com/devopslab/product/repository/ProductRepository.java
+/home/hkosalkarona/workspaces/devops-lab/backend-product-service/src/main/java/com/devopslab/product/service/ProductService.java

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.devopslab.order.controller.OrderControllerTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-06T03:03:23" hostname="mcnc-ltp-062" time="0.633">
+  <properties/>
+  <testcase name="shouldCreateOrderSuccessfully()" classname="com.devopslab.order.controller.OrderControllerTest" time="0.584"/>
+  <testcase name="shouldReturnAllOrders()" classname="com.devopslab.order.controller.OrderControllerTest" time="0.017"/>
+  <testcase name="shouldReturnNotFoundWhenOrderMissing()" classname="com.devopslab.order.controller.OrderControllerTest" time="0.016"/>
+  <testcase name="shouldReturnOrderByIdWhenFound()" classname="com.devopslab.order.controller.OrderControllerTest" time="0.008"/>
+  <system-out><![CDATA[2026-11-06T10:03:22.656+07:00  INFO 1338408 --- [order-service] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.devopslab.order.controller.OrderControllerTest]: OrderControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-06T10:03:22.692+07:00  INFO 1338408 --- [order-service] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.devopslab.order.OrderServiceApplication for test class com.devopslab.order.controller.OrderControllerTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-11-06T10:03:22.724+07:00  INFO 1338408 --- [order-service] [    Test worker] c.d.o.controller.OrderControllerTest     : Starting OrderControllerTest using Java 21.0.9 with PID 1338408 (started by hkosalkarona in /home/hkosalkarona/workspaces/devops-lab/backend-order-service)
+2026-11-06T10:03:22.725+07:00  INFO 1338408 --- [order-service] [    Test worker] c.d.o.controller.OrderControllerTest     : No active profile set, falling back to 1 default profile: "default"
+2026-11-06T10:03:23.262+07:00  INFO 1338408 --- [order-service] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-06T10:03:23.263+07:00  INFO 1338408 --- [order-service] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-06T10:03:23.267+07:00  INFO 1338408 --- [order-service] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-11-06T10:03:23.284+07:00  INFO 1338408 --- [order-service] [    Test worker] c.d.o.controller.OrderControllerTest     : Started OrderControllerTest in 0.586 seconds (process running for 6.518)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
