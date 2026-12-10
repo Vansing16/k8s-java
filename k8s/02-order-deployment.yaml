@@ -15,41 +15,42 @@ spec:
         app: order-service
         tier: order-backend-service
     spec:
+      imagePullSecrets:
+        - name: vm-reg-cred
       containers:
-      - name: java-maven-svc
-        image: java-maven-svc:v1
-        imagePullPolicy: IfNotPresent
-        ports:
-        - name: http
-          containerPort: 8082
-        env:
-        - name: PRODUCT_SERVICE_URL
-          valueFrom:
-            configMapKeyRef:
-              name: microservices-config
-              key: PRODUCT_SERVICE_URL
-        resources:
-          requests:
-            cpu: "50m"
-            memory: "64Mi"
-          limits:
-            cpu: "200m"
-            memory: "384Mi"
-        startupProbe:
-          httpGet:
-            path: /actuator/health
-            port: 8082
-          failureThreshold: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /actuator/health
-            port: 8082
-          initialDelaySeconds: 15
-          periodSeconds: 10
-        livenessProbe:
-          httpGet:
-            path: /actuator/health
-            port: 8082
-          initialDelaySeconds: 15
-
+        - name: java-maven-svc
+          image: 192.168.10.112:5000/order-service:v2
+          imagePullPolicy: Always
+          ports:
+          - name: http
+            containerPort: 8082
+          env:
+          - name: PRODUCT_SERVICE_URL
+            valueFrom:
+              configMapKeyRef:
+                name: microservices-config
+                key: PRODUCT_SERVICE_URL
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "384Mi"
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8082
+            failureThreshold: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8082
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8082
+            initialDelaySeconds: 15

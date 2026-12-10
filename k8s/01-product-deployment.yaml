@@ -15,10 +15,12 @@ spec:
         app: product-service
         tier: product-backend-service
     spec:
+      imagePullSecrets:
+      - name: vm-reg-cred
       containers:
       - name: java-grandle-svc
-        image: java-grandle-svc:v1
-        imagePullPolicy: IfNotPresent
+        image: 192.168.10.112:5000/product-service:v2
+        imagePullPolicy: Always
         ports:
         - name: http
           containerPort: 8081
