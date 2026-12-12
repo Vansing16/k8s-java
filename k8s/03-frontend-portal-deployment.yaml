@@ -1,9 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
- labels:
-  app: node
- name: frontend-portal
+  labels:
+    app: frontend-portal
+  name: frontend-portal
 spec:
   replicas: 2
   selector:
@@ -22,11 +22,11 @@ spec:
           image: 192.168.10.112:5000/frontend-portal:v2
           imagePullPolicy: Always
           ports:
-          - name: http
-            containerPort: 3000
+            - name: http
+              containerPort: 3000
           envFrom:
-          - configMapRef:
-              name: microservices-config
+            - configMapRef:
+                name: microservices-config
           resources:
             requests:
               cpu: "50m"

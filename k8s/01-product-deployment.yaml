@@ -16,36 +16,36 @@ spec:
         tier: product-backend-service
     spec:
       imagePullSecrets:
-      - name: vm-reg-cred
+        - name: vm-reg-cred
       containers:
-      - name: java-grandle-svc
-        image: 192.168.10.112:5000/product-service:v2
-        imagePullPolicy: Always
-        ports:
-        - name: http
-          containerPort: 8081
-        resources:
-          requests:
-            cpu: "50m"
-            memory: "64Mi"
-          limits:
-            cpu: "200m"
-            memory: "384Mi"
-        startupProbe:
-          httpGet:
-            path: /actuator/health
-            port: 8081
-          failureThreshold: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /actuator/health
-            port: 8081
-          initialDelaySeconds: 15
-          periodSeconds: 10
-        livenessProbe:
-          httpGet:
-            path: /actuator/health
-            port: 8081
-          initialDelaySeconds: 15
-          periodSeconds: 10
+        - name: java-grandle-svc
+          image: 192.168.10.112:5000/product-service:v2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8081
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "384Mi"
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            failureThreshold: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 10

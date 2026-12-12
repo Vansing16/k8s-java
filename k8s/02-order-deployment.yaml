@@ -22,14 +22,14 @@ spec:
           image: 192.168.10.112:5000/order-service:v2
           imagePullPolicy: Always
           ports:
-          - name: http
-            containerPort: 8082
+            - name: http
+              containerPort: 8082
           env:
-          - name: PRODUCT_SERVICE_URL
-            valueFrom:
-              configMapKeyRef:
-                name: microservices-config
-                key: PRODUCT_SERVICE_URL
+            - name: PRODUCT_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: microservices-config
+                  key: PRODUCT_SERVICE_URL
           resources:
             requests:
               cpu: "50m"
@@ -54,3 +54,4 @@ spec:
               path: /actuator/health
               port: 8082
             initialDelaySeconds: 15
+            periodSeconds: 10
