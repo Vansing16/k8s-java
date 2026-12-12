@@ -13,14 +13,14 @@ spec:
               service:
                 name: product-service
                 port:
-                  number: 8081
+                  number: 80
           - path: /api/orders
             pathType: Prefix
             backend:
               service:
                 name: order-service
                 port:
-                  number: 8082
+                  number: 80
           - path: /
             pathType: Prefix
             backend:

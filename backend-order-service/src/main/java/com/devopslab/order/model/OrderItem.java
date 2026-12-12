@@ -1,23 +1,31 @@
 package com.devopslab.order.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
+@Embeddable
 public class OrderItem {
 
     @NotNull(message = "Product ID is required")
+    @Column(name = "product_id", nullable = false)
     private Long productId;
 
+    @Column(name = "product_name")
     private String productName;
 
     @NotNull(message = "Quantity is required")
     @Min(value = 1, message = "Quantity must be at least 1")
+    @Column(nullable = false)
     private Integer quantity;
 
     @NotNull(message = "Unit price is required")
+    @Column(name = "unit_price", nullable = false, precision = 12, scale = 2)
     private BigDecimal unitPrice;
 
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal subtotal;
 
     public OrderItem() {
@@ -76,7 +84,7 @@ public class OrderItem {
         this.subtotal = subtotal;
     }
 
-    private void recalculateSubtotal() {
+    public void recalculateSubtotal() {
         if (unitPrice != null && quantity != null) {
             this.subtotal = unitPrice.multiply(BigDecimal.valueOf(quantity));
         }

@@ -15,9 +15,12 @@ import java.util.Arrays;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -81,5 +84,29 @@ class ProductControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(101))
                 .andExpect(jsonPath("$.name").value("Monitoring Agent"));
+    }
+
+    @Test
+    void shouldUpdateProductSuccessfully() throws Exception {
+        Product updateReq = new Product(null, "Monitoring Agent Pro", "Enterprise agent", new BigDecimal("59.99"), 25, "Observability");
+        Product updated = new Product(101L, "Monitoring Agent Pro", "Enterprise agent", new BigDecimal("59.99"), 25, "Observability");
+
+        when(productService.updateProduct(eq(101L), any(Product.class))).thenReturn(Optional.of(updated));
+
+        mockMvc.perform(put("/api/products/101")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(101))
+                .andExpect(jsonPath("$.name").value("Monitoring Agent Pro"))
+                .andExpect(jsonPath("$.price").value(59.99));
+    }
+
+    @Test
+    void shouldDeleteProductSuccessfully() throws Exception {
+        when(productService.deleteProduct(101L)).thenReturn(true);
+
+        mockMvc.perform(delete("/api/products/101"))
+                .andExpect(status().isNoContent());
     }
 }

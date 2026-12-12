@@ -64,6 +64,26 @@ public class OrderController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    @Operation(summary = "Update an existing order", description = "Updates customer details, items, status, and recalculates order total.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Order updated successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid order payload"),
+        @ApiResponse(responseCode = "404", description = "Order not found")
+    })
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateOrder(
+            @Parameter(description = "Order ID") @PathVariable Long id,
+            @Valid @RequestBody Order order) {
+        return orderService.updateOrder(id, order)
+                .map(updated -> ResponseEntity.ok((Object) updated))
+                .orElseGet(() -> {
+                    Map<String, Object> error = new HashMap<>();
+                    error.put("error", "Order not found");
+                    error.put("orderId", id);
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+                });
+    }
+
     @Operation(summary = "Update order status", description = "Updates the current lifecycle status of an order (e.g. PENDING, CONFIRMED, COMPLETED, CANCELLED).")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Order status updated successfully"),

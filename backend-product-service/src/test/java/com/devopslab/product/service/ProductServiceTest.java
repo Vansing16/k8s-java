@@ -65,6 +65,20 @@ class ProductServiceTest {
     }
 
     @Test
+    void shouldUpdateExistingProduct() {
+        Product payload = new Product(null, "Updated Product", "Updated Desc", new BigDecimal("99.99"), 15, "Cloud");
+        when(productRepository.findById(10L)).thenReturn(Optional.of(testProduct));
+        when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Optional<Product> updated = productService.updateProduct(10L, payload);
+
+        assertTrue(updated.isPresent());
+        assertEquals("Updated Product", updated.get().getName());
+        assertEquals(new BigDecimal("99.99"), updated.get().getPrice());
+        assertEquals(15, updated.get().getStock());
+    }
+
+    @Test
     void shouldDeductStockSuccessfullyWhenSufficient() {
         when(productRepository.findById(10L)).thenReturn(Optional.of(testProduct));
         when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -83,5 +97,25 @@ class ProductServiceTest {
             productService.updateStock(10L, 100);
         });
         verify(productRepository, never()).save(any(Product.class));
+    }
+
+    @Test
+    void shouldDeleteProductWhenExists() {
+        when(productRepository.existsById(10L)).thenReturn(true);
+
+        boolean deleted = productService.deleteProduct(10L);
+
+        assertTrue(deleted);
+        verify(productRepository, times(1)).deleteById(10L);
+    }
+
+    @Test
+    void shouldReturnFalseWhenDeletingNonExistentProduct() {
+        when(productRepository.existsById(999L)).thenReturn(false);
+
+        boolean deleted = productService.deleteProduct(999L);
+
+        assertFalse(deleted);
+        verify(productRepository, never()).deleteById(anyLong());
     }
 }

@@ -3,5 +3,5 @@ kind: ConfigMap
 metadata:
   name: microservices-config
 data:
-  PRODUCT_SERVICE_URL: "http://product-service:8081"
-  ORDER_SERVICE_URL: "http://order-service:8082"
+  PRODUCT_SERVICE_URL: "http://product-service"
+  ORDER_SERVICE_URL: "http://order-service"

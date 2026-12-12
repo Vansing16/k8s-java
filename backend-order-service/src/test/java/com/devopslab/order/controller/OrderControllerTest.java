@@ -18,9 +18,12 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -87,5 +90,30 @@ class OrderControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(502))
                 .andExpect(jsonPath("$.customerName").value("Sarah Connor"));
+    }
+
+    @Test
+    void shouldUpdateOrderSuccessfully() throws Exception {
+        OrderItem item = new OrderItem(1L, "DevOps Starter Toolkit", 3, new BigDecimal("50.00"));
+        Order updateReq = new Order(null, "Sarah Connor", "sarah@devopslab.local", List.of(item), OrderStatus.COMPLETED);
+        Order updatedOrder = new Order(502L, "Sarah Connor", "sarah@devopslab.local", List.of(item), OrderStatus.COMPLETED);
+
+        when(orderService.updateOrder(eq(502L), any(Order.class))).thenReturn(Optional.of(updatedOrder));
+
+        mockMvc.perform(put("/api/orders/502")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(502))
+                .andExpect(jsonPath("$.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.totalAmount").value(150.00));
+    }
+
+    @Test
+    void shouldDeleteOrderSuccessfully() throws Exception {
+        when(orderService.deleteOrder(502L)).thenReturn(true);
+
+        mockMvc.perform(delete("/api/orders/502"))
+                .andExpect(status().isNoContent());
     }
 }

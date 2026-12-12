@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -37,13 +38,13 @@ class OrderServiceTest {
 
     @Test
     void shouldReturnAllOrders() {
-        when(orderRepository.findAll()).thenReturn(List.of(testOrder));
+        when(orderRepository.findAll(any(Sort.class))).thenReturn(List.of(testOrder));
 
         List<Order> orders = orderService.getAllOrders();
 
         assertEquals(1, orders.size());
         assertEquals("John Doe", orders.get(0).getCustomerName());
-        verify(orderRepository, times(1)).findAll();
+        verify(orderRepository, times(1)).findAll(any(Sort.class));
     }
 
     @Test
@@ -81,6 +82,21 @@ class OrderServiceTest {
     }
 
     @Test
+    void shouldUpdateFullOrderAndRecalculateTotal() {
+        OrderItem updatedItem = new OrderItem(2L, "Cluster Node", 3, new BigDecimal("100.00"));
+        Order payload = new Order(null, "Jane Doe", "jane@example.com", List.of(updatedItem), OrderStatus.COMPLETED);
+        when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+        when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Optional<Order> updated = orderService.updateOrder(100L, payload);
+
+        assertTrue(updated.isPresent());
+        assertEquals("Jane Doe", updated.get().getCustomerName());
+        assertEquals(OrderStatus.COMPLETED, updated.get().getStatus());
+        assertEquals(0, new BigDecimal("300.00").compareTo(updated.get().getTotalAmount()));
+    }
+
+    @Test
     void shouldReturnEmptyWhenUpdatingNonExistentOrder() {
         when(orderRepository.findById(999L)).thenReturn(Optional.empty());
 
@@ -88,5 +104,25 @@ class OrderServiceTest {
 
         assertTrue(updated.isEmpty());
         verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void shouldDeleteOrderWhenExists() {
+        when(orderRepository.existsById(100L)).thenReturn(true);
+
+        boolean deleted = orderService.deleteOrder(100L);
+
+        assertTrue(deleted);
+        verify(orderRepository, times(1)).deleteById(100L);
+    }
+
+    @Test
+    void shouldReturnFalseWhenDeletingNonExistentOrder() {
+        when(orderRepository.existsById(999L)).thenReturn(false);
+
+        boolean deleted = orderService.deleteOrder(999L);
+
+        assertFalse(deleted);
+        verify(orderRepository, never()).deleteById(anyLong());
     }
 }

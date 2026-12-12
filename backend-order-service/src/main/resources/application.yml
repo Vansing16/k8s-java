@@ -1,9 +1,22 @@
 server:
-  port: ${SERVER_PORT:8082}
+  port: ${SERVER_PORT:8080}
 
 spring:
   application:
     name: order-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:postgres}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER:vansing}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:12345678}}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
 
 management:
   endpoints:
@@ -24,7 +37,7 @@ info:
     description: Sample microservice compiled with Gradle on Java 21 for DevOps CI/CD Lab
 
 app:
-  product-service-url: ${PRODUCT_SERVICE_URL:http://localhost:8081}
+  product-service-url: ${PRODUCT_SERVICE_URL:http://localhost:8080}
 
 springdoc:
   swagger-ui:

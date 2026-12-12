@@ -97,79 +97,52 @@ app.get('/api/status', async (req, res) => {
   res.json(results);
 });
 
-// Proxy to Product Service (Maven, Java 21)
-app.get('/api/products', async (req, res) => {
+// Generic BFF Proxy helper supporting full CRUD (GET, POST, PUT, PATCH, DELETE)
+async function proxyUpstream(req, res, targetBaseUrl, serviceLabel) {
   try {
-    const response = await fetch(`${config.productServiceUrl}/api/products`, {
+    const fetchOptions = {
+      method: req.method,
+      headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(5000)
-    });
-    const data = await response.json();
-    res.status(response.status).json(data);
+    };
+
+    if (['POST', 'PUT', 'PATCH'].includes(req.method) && req.body && Object.keys(req.body).length > 0) {
+      fetchOptions.headers['Content-Type'] = 'application/json';
+      fetchOptions.body = JSON.stringify(req.body);
+    }
+
+    const response = await fetch(`${targetBaseUrl}${req.originalUrl}`, fetchOptions);
+
+    if (response.status === 204) {
+      return res.status(204).end();
+    }
+
+    const text = await response.text();
+    if (!text) {
+      return res.status(response.status).end();
+    }
+
+    try {
+      return res.status(response.status).json(JSON.parse(text));
+    } catch {
+      return res.status(response.status).send(text);
+    }
   } catch (err) {
-    res.status(502).json({
-      error: 'Product Service unavailable',
+    return res.status(502).json({
+      error: `${serviceLabel} unavailable`,
       message: err.message,
-      targetUrl: config.productServiceUrl
+      targetUrl: targetBaseUrl
     });
   }
-});
+}
 
-app.post('/api/products', async (req, res) => {
-  try {
-    const response = await fetch(`${config.productServiceUrl}/api/products`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req.body),
-      signal: AbortSignal.timeout(5000)
-    });
-    const data = await response.json();
-    res.status(response.status).json(data);
-  } catch (err) {
-    res.status(502).json({
-      error: 'Product Service unavailable',
-      message: err.message,
-      targetUrl: config.productServiceUrl
-    });
-  }
-});
+// Proxy all CRUD operations to Product Service (Maven, Java 21)
+app.use('/api/products', (req, res) => proxyUpstream(req, res, config.productServiceUrl, 'Product Service'));
 
-// Proxy to Order Service (Gradle, Java 21)
-app.get('/api/orders', async (req, res) => {
-  try {
-    const response = await fetch(`${config.orderServiceUrl}/api/orders`, {
-      signal: AbortSignal.timeout(5000)
-    });
-    const data = await response.json();
-    res.status(response.status).json(data);
-  } catch (err) {
-    res.status(502).json({
-      error: 'Order Service unavailable',
-      message: err.message,
-      targetUrl: config.orderServiceUrl
-    });
-  }
-});
+// Proxy all CRUD operations to Order Service (Gradle, Java 21)
+app.use('/api/orders', (req, res) => proxyUpstream(req, res, config.orderServiceUrl, 'Order Service'));
 
-app.post('/api/orders', async (req, res) => {
-  try {
-    const response = await fetch(`${config.orderServiceUrl}/api/orders`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req.body),
-      signal: AbortSignal.timeout(5000)
-    });
-    const data = await response.json();
-    res.status(response.status).json(data);
-  } catch (err) {
-    res.status(502).json({
-      error: 'Order Service unavailable',
-      message: err.message,
-      targetUrl: config.orderServiceUrl
-    });
-  }
-});
-
-// Fallback to SPA index.html
+// Fallback to SPA index.html for client-side routes (/products, /orders, /devops, /)
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });

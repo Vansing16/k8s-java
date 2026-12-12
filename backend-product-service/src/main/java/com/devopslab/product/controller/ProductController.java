@@ -63,6 +63,26 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    @Operation(summary = "Update an existing product", description = "Updates name, description, price, stock, and category for a product by ID.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Product updated successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid request payload"),
+        @ApiResponse(responseCode = "404", description = "Product not found")
+    })
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateProduct(
+            @Parameter(description = "Product ID") @PathVariable Long id,
+            @Valid @RequestBody Product product) {
+        return productService.updateProduct(id, product)
+                .map(updated -> ResponseEntity.ok((Object) updated))
+                .orElseGet(() -> {
+                    Map<String, Object> error = new HashMap<>();
+                    error.put("error", "Product not found");
+                    error.put("productId", id);
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+                });
+    }
+
     @Operation(summary = "Deduct product stock", description = "Deducts stock for an existing product (e.g. upon order fulfillment).")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Stock updated successfully"),
