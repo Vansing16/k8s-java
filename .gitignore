@@ -4,3 +4,8 @@ node_modules/
 .DS_Store
 __pycache__/
 *.pyc
+
+# Java / Maven / Gradle build outputs
+**/target/
+**/build/
+**/.gradle/
