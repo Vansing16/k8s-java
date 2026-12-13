@@ -19,11 +19,11 @@ spec:
         - name: vm-reg-cred
       containers:
         - name: java-maven-svc
-          image: 192.168.10.112:5000/order-service:v2
+          image: 192.168.100.71:5000/order-service:v2
           imagePullPolicy: Always
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: 8082
           env:
             - name: PRODUCT_SERVICE_URL
               valueFrom:
@@ -40,18 +40,18 @@ spec:
           startupProbe:
             httpGet:
               path: /actuator/health
-              port: 8080
+              port: 8082
             failureThreshold: 30
             periodSeconds: 10
           readinessProbe:
             httpGet:
               path: /actuator/health
-              port: 8080
+              port: 8082
             initialDelaySeconds: 15
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /actuator/health
-              port: 8080
+              port: 8082
             initialDelaySeconds: 15
             periodSeconds: 10

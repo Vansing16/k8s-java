@@ -19,11 +19,11 @@ spec:
         - name: vm-reg-cred
       containers:
         - name: java-grandle-svc
-          image: 192.168.10.112:5000/product-service:v2
+          image: 192.168.100.71:5000/product-service:v2
           imagePullPolicy: Always
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: 8081
           resources:
             requests:
               cpu: "50m"
@@ -34,18 +34,18 @@ spec:
           startupProbe:
             httpGet:
               path: /actuator/health
-              port: 8080
+              port: 8081
             failureThreshold: 30
             periodSeconds: 10
           readinessProbe:
             httpGet:
               path: /actuator/health
-              port: 8080
+              port: 8081
             initialDelaySeconds: 15
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /actuator/health
-              port: 8080
+              port: 8081
             initialDelaySeconds: 15
             periodSeconds: 10
