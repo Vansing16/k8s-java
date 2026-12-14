@@ -13,36 +13,36 @@ spec:
     metadata:
       labels:
         app: frontend-portal
-        tier: frontend-layer
+        tier: frontend
     spec:
       imagePullSecrets:
         - name: vm-reg-cred
       containers:
-        - name: fontend-portal-svc
-          image: 192.168.100.71:5000/frontend-portal:v2
+        - name: frontend-portal-svc
+          image: 192.168.10.82:5000/frontend-portal:v3
           imagePullPolicy: Always
           ports:
             - name: http
-              containerPort: 3000
-          envFrom:
-            - configMapRef:
-                name: microservices-config
+              containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
           resources:
             requests:
               cpu: "50m"
-              memory: "64Mi"
-            limits:
-              cpu: "200m"
               memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
           readinessProbe:
             httpGet:
               path: /health
-              port: 3000
+              port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /health
-              port: 3000
-            initialDelaySeconds: 5
-            periodSeconds: 10
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 15
