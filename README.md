@@ -30,7 +30,7 @@ Welcome to the **DevOps CI/CD Lab** repository! This codebase is engineered spec
 
 ---
 
-## 📦 Microservices Overview & Specifications
+## Microservices Overview & Specifications
 
 | Service | Directory | Language & Runtime | Build System | Port | Health Check | Swagger UI |
 |---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@ Each application directory contains an in-depth `README.md` detailing its runtim
 
 ---
 
-## ⚡ Quick Start: Running Locally
+## Quick Start: Running Locally
 
 ### Step 1: Start Product Service (Maven + Java 21)
 ```bash
@@ -83,7 +83,7 @@ You will see:
 
 ---
 
-## 🧪 Automated Testing Across the Stack
+## Automated Testing Across the Stack
 
 Every service includes automated unit and integration tests ready for CI pipeline verification:
 
@@ -100,7 +100,7 @@ cd frontend-portal && npm test
 
 ---
 
-## 🎯 The DevOps Mission: Challenges for Junior DevOps Engineers
+## The DevOps Mission: Challenges for Junior DevOps Engineers
 
 > **Notice:** By design, **no `Dockerfile` or `docker-compose.yml` is provided in this repository**. Your mission as a DevOps engineer is to design and implement them yourself following industry best practices!
 
@@ -127,7 +127,7 @@ Design a CI/CD pipeline with the following stages:
 
 ---
 
-## 📂 Repository Directory Tree
+## Repository Directory Tree
 
 ```
 devops-lab/
