@@ -15,11 +15,10 @@ spec:
         app: product-service
         tier: product-backend-service
     spec:
-      imagePullSecrets:
-        - name: vm-reg-cred
+      serviceAccountName: microshop-app-sa
       containers:
         - name: java-grandle-svc
-          image: 192.168.10.82:5000/product-service:v3
+          image: 172.31.0.5:5000/product-service:v3
           imagePullPolicy: Always
           ports:
             - name: http
