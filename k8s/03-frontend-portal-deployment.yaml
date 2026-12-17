@@ -18,11 +18,14 @@ spec:
       serviceAccountName: microshop-app-sa
       containers:
         - name: frontend-portal-svc
-          image: 172.31.0.5:5000/frontend-portal:v3
+          image: 192.168.10.220:5000/frontend-portal:v3
           imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: microservices-config
           env:
             - name: PORT
               value: "8080"

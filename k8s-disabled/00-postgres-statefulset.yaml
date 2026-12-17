@@ -17,7 +17,7 @@ spec:
         - name: vm-reg-cred
       containers:
         - name: postgres
-          image: 172.31.0.5:5000/postgres:16-alpine
+          image: 192.168.10.220:5000/postgres:16-alpine
           imagePullPolicy: IfNotPresent
           ports:
             - name: postgres
