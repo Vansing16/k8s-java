@@ -111,7 +111,9 @@ async function proxyUpstream(req, res, targetBaseUrl, serviceLabel) {
       fetchOptions.body = JSON.stringify(req.body);
     }
 
-    const response = await fetch(`${targetBaseUrl}${req.originalUrl}`, fetchOptions);
+    const baseUrl = targetBaseUrl.replace(/\/+$/, '');
+    const upstreamPath = req.url.startsWith('/') ? req.url : `/${req.url}`;
+    const response = await fetch(`${baseUrl}${upstreamPath}`, fetchOptions);
 
     if (response.status === 204) {
       return res.status(204).end();

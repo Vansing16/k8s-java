@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/")
 @CrossOrigin(origins = "*")
 @Tag(name = "Product Catalog API", description = "Endpoints for managing products, inventory, and stock levels")
 public class ProductController {
@@ -40,7 +40,7 @@ public class ProductController {
         @ApiResponse(responseCode = "200", description = "Product found"),
         @ApiResponse(responseCode = "404", description = "Product not found")
     })
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public ResponseEntity<?> getProductById(@Parameter(description = "Product ID") @PathVariable Long id) {
         return productService.getProductById(id)
                 .map(product -> ResponseEntity.ok((Object) product))
@@ -69,7 +69,7 @@ public class ProductController {
         @ApiResponse(responseCode = "400", description = "Invalid request payload"),
         @ApiResponse(responseCode = "404", description = "Product not found")
     })
-    @PutMapping("/{id}")
+    @PutMapping("/{id:\\d+}")
     public ResponseEntity<?> updateProduct(
             @Parameter(description = "Product ID") @PathVariable Long id,
             @Valid @RequestBody Product product) {
@@ -89,7 +89,7 @@ public class ProductController {
         @ApiResponse(responseCode = "400", description = "Insufficient stock available"),
         @ApiResponse(responseCode = "404", description = "Product not found")
     })
-    @PutMapping("/{id}/stock")
+    @PutMapping("/{id:\\d+}/stock")
     public ResponseEntity<?> updateStock(
             @Parameter(description = "Product ID") @PathVariable Long id,
             @Parameter(description = "Quantity to deduct") @RequestParam int quantity) {
@@ -109,7 +109,7 @@ public class ProductController {
         @ApiResponse(responseCode = "204", description = "Product deleted successfully"),
         @ApiResponse(responseCode = "404", description = "Product not found")
     })
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id:\\d+}")
     public ResponseEntity<?> deleteProduct(@Parameter(description = "Product ID") @PathVariable Long id) {
         boolean deleted = productService.deleteProduct(id);
         if (deleted) {

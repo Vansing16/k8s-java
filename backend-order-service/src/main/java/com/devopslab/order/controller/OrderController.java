@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/orders")
+@RequestMapping("/")
 @CrossOrigin(origins = "*")
 @Tag(name = "Order Processing API", description = "Endpoints for managing customer orders, items, and statuses")
 public class OrderController {
@@ -41,7 +41,7 @@ public class OrderController {
         @ApiResponse(responseCode = "200", description = "Order found"),
         @ApiResponse(responseCode = "404", description = "Order not found")
     })
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public ResponseEntity<?> getOrderById(@Parameter(description = "Order ID") @PathVariable Long id) {
         return orderService.getOrderById(id)
                 .map(order -> ResponseEntity.ok((Object) order))
@@ -70,7 +70,7 @@ public class OrderController {
         @ApiResponse(responseCode = "400", description = "Invalid order payload"),
         @ApiResponse(responseCode = "404", description = "Order not found")
     })
-    @PutMapping("/{id}")
+    @PutMapping("/{id:\\d+}")
     public ResponseEntity<?> updateOrder(
             @Parameter(description = "Order ID") @PathVariable Long id,
             @Valid @RequestBody Order order) {
@@ -89,7 +89,7 @@ public class OrderController {
         @ApiResponse(responseCode = "200", description = "Order status updated successfully"),
         @ApiResponse(responseCode = "404", description = "Order not found")
     })
-    @PatchMapping("/{id}/status")
+    @PatchMapping("/{id:\\d+}/status")
     public ResponseEntity<?> updateStatus(
             @Parameter(description = "Order ID") @PathVariable Long id,
             @Parameter(description = "New Order Status") @RequestParam OrderStatus status) {
@@ -103,7 +103,7 @@ public class OrderController {
         @ApiResponse(responseCode = "204", description = "Order deleted successfully"),
         @ApiResponse(responseCode = "404", description = "Order not found")
     })
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id:\\d+}")
     public ResponseEntity<?> deleteOrder(@Parameter(description = "Order ID") @PathVariable Long id) {
         boolean deleted = orderService.deleteOrder(id);
         if (deleted) {

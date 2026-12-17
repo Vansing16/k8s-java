@@ -46,7 +46,7 @@ class OrderControllerTest {
 
         when(orderService.getAllOrders()).thenReturn(Collections.singletonList(order));
 
-        mockMvc.perform(get("/api/orders"))
+        mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].customerName").value("Alex Developer"))
@@ -60,7 +60,7 @@ class OrderControllerTest {
 
         when(orderService.getOrderById(501L)).thenReturn(Optional.of(order));
 
-        mockMvc.perform(get("/api/orders/501"))
+        mockMvc.perform(get("/501"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(501))
                 .andExpect(jsonPath("$.customerName").value("Alex Developer"))
@@ -71,7 +71,7 @@ class OrderControllerTest {
     void shouldReturnNotFoundWhenOrderMissing() throws Exception {
         when(orderService.getOrderById(999L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/api/orders/999"))
+        mockMvc.perform(get("/999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("Order not found"));
     }
@@ -84,7 +84,7 @@ class OrderControllerTest {
 
         when(orderService.createOrder(any(Order.class))).thenReturn(savedOrder);
 
-        mockMvc.perform(post("/api/orders")
+        mockMvc.perform(post("/")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newOrder)))
                 .andExpect(status().isCreated())
@@ -100,7 +100,7 @@ class OrderControllerTest {
 
         when(orderService.updateOrder(eq(502L), any(Order.class))).thenReturn(Optional.of(updatedOrder));
 
-        mockMvc.perform(put("/api/orders/502")
+        mockMvc.perform(put("/502")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateReq)))
                 .andExpect(status().isOk())
@@ -113,7 +113,7 @@ class OrderControllerTest {
     void shouldDeleteOrderSuccessfully() throws Exception {
         when(orderService.deleteOrder(502L)).thenReturn(true);
 
-        mockMvc.perform(delete("/api/orders/502"))
+        mockMvc.perform(delete("/502"))
                 .andExpect(status().isNoContent());
     }
 }

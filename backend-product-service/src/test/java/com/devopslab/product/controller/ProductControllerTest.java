@@ -43,7 +43,7 @@ class ProductControllerTest {
 
         when(productService.getAllProducts()).thenReturn(Arrays.asList(p1, p2));
 
-        mockMvc.perform(get("/api/products"))
+        mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].name").value("DevOps Starter Toolkit"))
@@ -55,7 +55,7 @@ class ProductControllerTest {
         Product p = new Product(1L, "DevOps Starter Toolkit", "Sample", new BigDecimal("49.99"), 10, "Software");
         when(productService.getProductById(1L)).thenReturn(Optional.of(p));
 
-        mockMvc.perform(get("/api/products/1"))
+        mockMvc.perform(get("/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("DevOps Starter Toolkit"))
@@ -66,7 +66,7 @@ class ProductControllerTest {
     void shouldReturnNotFoundWhenProductDoesNotExist() throws Exception {
         when(productService.getProductById(999L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/api/products/999"))
+        mockMvc.perform(get("/999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("Product not found"));
     }
@@ -78,7 +78,7 @@ class ProductControllerTest {
 
         when(productService.createProduct(any(Product.class))).thenReturn(savedProduct);
 
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newProduct)))
                 .andExpect(status().isCreated())
@@ -93,7 +93,7 @@ class ProductControllerTest {
 
         when(productService.updateProduct(eq(101L), any(Product.class))).thenReturn(Optional.of(updated));
 
-        mockMvc.perform(put("/api/products/101")
+        mockMvc.perform(put("/101")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateReq)))
                 .andExpect(status().isOk())
@@ -106,7 +106,7 @@ class ProductControllerTest {
     void shouldDeleteProductSuccessfully() throws Exception {
         when(productService.deleteProduct(101L)).thenReturn(true);
 
-        mockMvc.perform(delete("/api/products/101"))
+        mockMvc.perform(delete("/101"))
                 .andExpect(status().isNoContent());
     }
 }
