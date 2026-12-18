@@ -4,4 +4,3 @@ metadata:
   name: microservices-config
 data:
   PRODUCT_SERVICE_URL: "http://product-service"
-  ORDER_SERVICE_URL: "http://order-service"

@@ -27,129 +27,30 @@ app.get('/health', (req, res) => {
     status: 'UP',
     service: 'frontend-portal',
     nodeVersion: process.version,
-    environment: config.nodeEnv,
+    environment: config.appEnv,
+    apiBasePath: config.apiBasePath,
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString()
   });
 });
 
-function normalizeBaseUrl(url) {
-  return String(url || '').replace(/\/+$/, '');
-}
-
-// Upstream Services Connectivity & Health Status Aggregator
-app.get('/api/status', async (req, res) => {
-  const productBaseUrl = normalizeBaseUrl(config.productServiceUrl);
-  const orderBaseUrl = normalizeBaseUrl(config.orderServiceUrl);
-
-  const results = {
-    frontend: {
-      status: 'UP',
-      port: config.port,
-      nodeVersion: process.version,
-      timestamp: new Date().toISOString()
-    },
-    productService: {
-      url: productBaseUrl,
-      status: 'UNKNOWN',
-      latencyMs: null,
-      details: null
-    },
-    orderService: {
-      url: orderBaseUrl,
-      status: 'UNKNOWN',
-      latencyMs: null,
-      details: null
-    }
+// Runtime browser configuration injected from container environment (e.g. Kubernetes ConfigMap)
+app.get('/runtime-config.js', (req, res) => {
+  const runtimeConfig = {
+    apiBasePath: config.apiBasePath,
+    appEnv: config.appEnv,
+    version: config.version
   };
-
-  // Check Product Service Health
-  try {
-    const start = Date.now();
-    const response = await fetch(`${productBaseUrl}/actuator/health`, {
-      signal: AbortSignal.timeout(3000)
-    });
-    results.productService.latencyMs = Date.now() - start;
-    if (response.ok) {
-      results.productService.status = 'UP';
-      results.productService.details = await response.json();
-    } else {
-      results.productService.status = 'DEGRADED';
-      results.productService.details = { httpStatus: response.status };
-    }
-  } catch (err) {
-    results.productService.status = 'DOWN';
-    results.productService.details = { error: err.message };
-  }
-
-  // Check Order Service Health
-  try {
-    const start = Date.now();
-    const response = await fetch(`${orderBaseUrl}/actuator/health`, {
-      signal: AbortSignal.timeout(3000)
-    });
-    results.orderService.latencyMs = Date.now() - start;
-    if (response.ok) {
-      results.orderService.status = 'UP';
-      results.orderService.details = await response.json();
-    } else {
-      results.orderService.status = 'DEGRADED';
-      results.orderService.details = { httpStatus: response.status };
-    }
-  } catch (err) {
-    results.orderService.status = 'DOWN';
-    results.orderService.details = { error: err.message };
-  }
-
-  res.json(results);
+  const payload = JSON.stringify(runtimeConfig).replace(/</g, '\\u003c');
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(`window.__APP_CONFIG__ = ${payload};\n`);
 });
 
-// Generic BFF Proxy helper supporting full CRUD (GET, POST, PUT, PATCH, DELETE)
-async function proxyUpstream(req, res, targetBaseUrl, serviceLabel) {
-  try {
-    const fetchOptions = {
-      method: req.method,
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(5000)
-    };
-
-    if (['POST', 'PUT', 'PATCH'].includes(req.method) && req.body && Object.keys(req.body).length > 0) {
-      fetchOptions.headers['Content-Type'] = 'application/json';
-      fetchOptions.body = JSON.stringify(req.body);
-    }
-
-    const baseUrl = normalizeBaseUrl(targetBaseUrl);
-    const upstreamPath = req.url.startsWith('/') ? req.url : `/${req.url}`;
-    const response = await fetch(`${baseUrl}${upstreamPath}`, fetchOptions);
-
-    if (response.status === 204) {
-      return res.status(204).end();
-    }
-
-    const text = await response.text();
-    if (!text) {
-      return res.status(response.status).end();
-    }
-
-    try {
-      return res.status(response.status).json(JSON.parse(text));
-    } catch {
-      return res.status(response.status).send(text);
-    }
-  } catch (err) {
-    return res.status(502).json({
-      error: `${serviceLabel} unavailable`,
-      message: err.message,
-      targetUrl: targetBaseUrl
-    });
-  }
-}
-
-// Proxy all CRUD operations to Product Service (Maven, Java 21)
-app.use('/api/products', (req, res) => proxyUpstream(req, res, config.productServiceUrl, 'Product Service'));
-
-// Proxy all CRUD operations to Order Service (Gradle, Java 21)
-app.use('/api/orders', (req, res) => proxyUpstream(req, res, config.orderServiceUrl, 'Order Service'));
+// Return 404 JSON for unmatched /api/* paths
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Not Found', path: req.originalUrl });
+});
 
 // Fallback to SPA index.html for client-side routes (/products, /orders, /devops, /)
 app.get('*', (req, res) => {
@@ -161,9 +62,8 @@ if (require.main === module) {
   const server = app.listen(config.port, () => {
     console.log(`=================================================`);
     console.log(`Frontend Portal running on http://localhost:${config.port}`);
-    console.log(`Environment: ${config.nodeEnv}`);
-    console.log(`Product Service Target: ${config.productServiceUrl}`);
-    console.log(`Order Service Target:   ${config.orderServiceUrl}`);
+    console.log(`Environment: ${config.appEnv} (NODE_ENV=${config.nodeEnv})`);
+    console.log(`API Base Path: ${config.apiBasePath}`);
     console.log(`=================================================`);
   });
 

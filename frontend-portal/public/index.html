@@ -22,7 +22,7 @@
           </div>
         </a>
         <div class="header-badges">
-          <span class="badge badge-node">Node 22 (BFF)</span>
+          <span class="badge badge-node">Node 22 (SPA)</span>
           <span class="badge badge-maven">Product (Maven + JDK 21)</span>
           <span class="badge badge-gradle">Order (Gradle + JDK 21)</span>
           <span class="badge badge-pg">PostgreSQL</span>
@@ -55,7 +55,7 @@
             <span class="service-name">Frontend Portal</span>
             <span class="status-pill status-up" id="frontend-status">UP</span>
           </div>
-          <p class="service-meta">Runtime: Node.js 22 | Express BFF | Container: 8080 (Svc: 80)</p>
+          <p class="service-meta">Runtime: Node.js 22 | Express SPA | Container: 8080 (Svc: 80)</p>
           <div class="card-details">
             <span class="detail-label">Health:</span>
             <code>/health</code>
@@ -79,7 +79,7 @@
           </div>
           <div class="card-details" style="margin-top: 6px;">
             <span class="detail-label">API:</span>
-            <code>/api/products</code>
+            <code id="product-api-path">/api/v1/products</code>
           </div>
           <div class="card-footer-row">
             <span class="latency-metric" id="product-latency">Latency: -- ms</span>
@@ -100,7 +100,7 @@
           </div>
           <div class="card-details" style="margin-top: 6px;">
             <span class="detail-label">API:</span>
-            <code>/api/orders</code>
+            <code id="order-api-path">/api/v1/orders</code>
           </div>
           <div class="card-footer-row">
             <span class="latency-metric" id="order-latency">Latency: -- ms</span>
@@ -284,13 +284,13 @@
           <div class="guide-card">
             <div class="guide-card-header">
               <span class="guide-icon">⚡</span>
-              <h4>3. Frontend Portal (Node.js BFF)</h4>
+              <h4>3. Frontend Portal (Node.js SPA)</h4>
             </div>
             <ul>
               <li><strong>Directory:</strong> <code>frontend-portal/</code></li>
               <li><strong>Runtime:</strong> Node.js 22 LTS + Express</li>
               <li><strong>Client Routes:</strong> <code>/</code>, <code>/products</code>, <code>/orders</code>, <code>/devops</code></li>
-              <li><strong>Service Config:</strong> <code>PRODUCT_SERVICE_URL</code>, <code>ORDER_SERVICE_URL</code></li>
+              <li><strong>Ingress APIs:</strong> <code id="guide-product-api-path">/api/v1/products</code>, <code id="guide-order-api-path">/api/v1/orders</code></li>
               <li><strong>Health Endpoint:</strong> <code>/health</code></li>
             </ul>
           </div>
@@ -413,6 +413,7 @@
     </footer>
   </div>
 
+  <script src="/runtime-config.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

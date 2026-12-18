@@ -1,3 +1,10 @@
+const RUNTIME_CONFIG = window.__APP_CONFIG__ || {};
+const API_BASE_PATH = String(
+  RUNTIME_CONFIG.apiBasePath !== undefined ? RUNTIME_CONFIG.apiBasePath : '/api/v1'
+).trim().replace(/\/+$/, '');
+const PRODUCTS_API = `${API_BASE_PATH}/products`;
+const ORDERS_API = `${API_BASE_PATH}/orders`;
+
 let cachedProducts = [];
 let cachedOrders = [];
 let pendingDeleteAction = null;
@@ -10,6 +17,7 @@ const ROUTES = {
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
+  applyRuntimeApiLabels();
   setupRouter();
   setupModals();
   setupFilters();
@@ -39,6 +47,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     showToast('Reloaded orders from PostgreSQL', 'info');
   });
 });
+
+function applyRuntimeApiLabels() {
+  const productLabelIds = ['product-api-path', 'guide-product-api-path'];
+  const orderLabelIds = ['order-api-path', 'guide-order-api-path'];
+  productLabelIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = PRODUCTS_API;
+  });
+  orderLabelIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = ORDERS_API;
+  });
+}
 
 // Client-Side History API Router (/, /products, /orders, /devops)
 function normalizeRoute(pathname) {
@@ -288,32 +309,59 @@ function calculateOrderTotal() {
   document.getElementById('order-calc-total').textContent = `$${sum.toFixed(2)}`;
 }
 
-// Health Status Checking (including PostgreSQL DB component from Spring Actuator)
-async function checkSystemStatus() {
+async function probeHealth(url) {
+  const start = Date.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
   try {
-    const res = await fetch('/api/status');
-    const data = await res.json();
-
-    updateStatusPill('frontend-status', 'UP', 'status-up');
-
-    // Product Service
-    const prodStatus = data.productService.status;
-    const prodLatency = data.productService.latencyMs;
-    updateStatusPill('product-status', prodStatus, pillClassFor(prodStatus));
-    document.getElementById('product-latency').textContent = prodLatency !== null ? `Latency: ${prodLatency} ms` : 'Latency: Offline';
-    document.getElementById('product-db-status').textContent = extractDbLabel(data.productService.details);
-
-    // Order Service
-    const orderStatus = data.orderService.status;
-    const orderLatency = data.orderService.latencyMs;
-    updateStatusPill('order-status', orderStatus, pillClassFor(orderStatus));
-    document.getElementById('order-latency').textContent = orderLatency !== null ? `Latency: ${orderLatency} ms` : 'Latency: Offline';
-    document.getElementById('order-db-status').textContent = extractDbLabel(data.orderService.details);
-  } catch {
-    updateStatusPill('frontend-status', 'ERROR', 'status-down');
-    updateStatusPill('product-status', 'UNKNOWN', 'status-down');
-    updateStatusPill('order-status', 'UNKNOWN', 'status-down');
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal
+    });
+    const latencyMs = Date.now() - start;
+    const details = await res.json().catch(() => null);
+    if (res.ok) {
+      return {
+        status: (details && details.status) || 'UP',
+        latencyMs,
+        details
+      };
+    }
+    return {
+      status: (details && details.status) || 'DEGRADED',
+      latencyMs,
+      details
+    };
+  } catch (err) {
+    return {
+      status: 'DOWN',
+      latencyMs: null,
+      details: { error: err.message }
+    };
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+// Health Status Checking directly through NGINX Ingress (including PostgreSQL DB component from Spring Actuator)
+async function checkSystemStatus() {
+  const [frontend, product, order] = await Promise.all([
+    probeHealth('/health'),
+    probeHealth(`${PRODUCTS_API}/actuator/health`),
+    probeHealth(`${ORDERS_API}/actuator/health`)
+  ]);
+
+  updateStatusPill('frontend-status', frontend.status, pillClassFor(frontend.status));
+
+  // Product Service
+  updateStatusPill('product-status', product.status, pillClassFor(product.status));
+  document.getElementById('product-latency').textContent = product.latencyMs !== null ? `Latency: ${product.latencyMs} ms` : 'Latency: Offline';
+  document.getElementById('product-db-status').textContent = extractDbLabel(product.details);
+
+  // Order Service
+  updateStatusPill('order-status', order.status, pillClassFor(order.status));
+  document.getElementById('order-latency').textContent = order.latencyMs !== null ? `Latency: ${order.latencyMs} ms` : 'Latency: Offline';
+  document.getElementById('order-db-status').textContent = extractDbLabel(order.details);
 }
 
 function pillClassFor(status) {
@@ -382,7 +430,7 @@ function populateCategoryFilter() {
 async function loadProducts() {
   const container = document.getElementById('products-list');
   try {
-    const res = await fetch('/api/products');
+    const res = await fetch(PRODUCTS_API);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const products = await res.json();
     cachedProducts = products.sort((a, b) => Number(a.id) - Number(b.id));
@@ -457,7 +505,7 @@ function renderProducts() {
 async function loadOrders() {
   const tbody = document.getElementById('orders-tbody');
   try {
-    const res = await fetch('/api/orders');
+    const res = await fetch(ORDERS_API);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     cachedOrders = await res.json();
     updateDashboardKpis();
@@ -617,7 +665,7 @@ function setupForms() {
     };
 
     try {
-      const url = isEdit ? `/api/products/${editingId}` : '/api/products';
+      const url = isEdit ? `${PRODUCTS_API}/${editingId}` : PRODUCTS_API;
       const method = isEdit ? 'PUT' : 'POST';
       const res = await fetch(url, {
         method,
@@ -683,7 +731,7 @@ function setupForms() {
     saveBtn.textContent = isEdit ? 'Updating...' : 'Submitting...';
 
     try {
-      const url = isEdit ? `/api/orders/${editingId}` : '/api/orders';
+      const url = isEdit ? `${ORDERS_API}/${editingId}` : ORDERS_API;
       const method = isEdit ? 'PUT' : 'POST';
       const res = await fetch(url, {
         method,
@@ -716,7 +764,7 @@ function setupForms() {
 // DELETE Product
 async function deleteProductById(id, name) {
   try {
-    const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+    const res = await fetch(`${PRODUCTS_API}/${id}`, { method: 'DELETE' });
     if (!res.ok && res.status !== 204) {
       throw new Error(`HTTP ${res.status}`);
     }
@@ -730,7 +778,7 @@ async function deleteProductById(id, name) {
 // PATCH Quick Order Status
 async function quickUpdateOrderStatus(id, status) {
   try {
-    const res = await fetch(`/api/orders/${id}/status?status=${encodeURIComponent(status)}`, {
+    const res = await fetch(`${ORDERS_API}/${id}/status?status=${encodeURIComponent(status)}`, {
       method: 'PATCH'
     });
     if (!res.ok) {
@@ -747,7 +795,7 @@ async function quickUpdateOrderStatus(id, status) {
 // DELETE Order
 async function deleteOrderById(id) {
   try {
-    const res = await fetch(`/api/orders/${id}`, { method: 'DELETE' });
+    const res = await fetch(`${ORDERS_API}/${id}`, { method: 'DELETE' });
     if (!res.ok && res.status !== 204) {
       throw new Error(`HTTP ${res.status}`);
     }
