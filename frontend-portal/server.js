@@ -33,8 +33,15 @@ app.get('/health', (req, res) => {
   });
 });
 
+function normalizeBaseUrl(url) {
+  return String(url || '').replace(/\/+$/, '');
+}
+
 // Upstream Services Connectivity & Health Status Aggregator
 app.get('/api/status', async (req, res) => {
+  const productBaseUrl = normalizeBaseUrl(config.productServiceUrl);
+  const orderBaseUrl = normalizeBaseUrl(config.orderServiceUrl);
+
   const results = {
     frontend: {
       status: 'UP',
@@ -43,13 +50,13 @@ app.get('/api/status', async (req, res) => {
       timestamp: new Date().toISOString()
     },
     productService: {
-      url: config.productServiceUrl,
+      url: productBaseUrl,
       status: 'UNKNOWN',
       latencyMs: null,
       details: null
     },
     orderService: {
-      url: config.orderServiceUrl,
+      url: orderBaseUrl,
       status: 'UNKNOWN',
       latencyMs: null,
       details: null
@@ -59,7 +66,7 @@ app.get('/api/status', async (req, res) => {
   // Check Product Service Health
   try {
     const start = Date.now();
-    const response = await fetch(`${config.productServiceUrl}/actuator/health`, {
+    const response = await fetch(`${productBaseUrl}/actuator/health`, {
       signal: AbortSignal.timeout(3000)
     });
     results.productService.latencyMs = Date.now() - start;
@@ -78,7 +85,7 @@ app.get('/api/status', async (req, res) => {
   // Check Order Service Health
   try {
     const start = Date.now();
-    const response = await fetch(`${config.orderServiceUrl}/actuator/health`, {
+    const response = await fetch(`${orderBaseUrl}/actuator/health`, {
       signal: AbortSignal.timeout(3000)
     });
     results.orderService.latencyMs = Date.now() - start;
@@ -111,7 +118,7 @@ async function proxyUpstream(req, res, targetBaseUrl, serviceLabel) {
       fetchOptions.body = JSON.stringify(req.body);
     }
 
-    const baseUrl = targetBaseUrl.replace(/\/+$/, '');
+    const baseUrl = normalizeBaseUrl(targetBaseUrl);
     const upstreamPath = req.url.startsWith('/') ? req.url : `/${req.url}`;
     const response = await fetch(`${baseUrl}${upstreamPath}`, fetchOptions);
 

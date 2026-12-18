@@ -114,7 +114,7 @@ SERVER_PORT=8090 java -jar target/backend-product-service.jar
 ```
 
 ### 2. Get All Products
-- **URL:** `GET /api/products`
+- **URL:** `GET /` *(exposed externally as `GET /api/products` via NGINX Ingress / BFF)*
 - **Response:** `200 OK`
 ```json
 [
@@ -130,7 +130,7 @@ SERVER_PORT=8090 java -jar target/backend-product-service.jar
 ```
 
 ### 3. Get Product By ID
-- **URL:** `GET /api/products/{id}`
+- **URL:** `GET /{id}` *(exposed externally as `GET /api/products/{id}`)*
 - **Response:** `200 OK` or `404 Not Found`
 ```json
 {
@@ -144,7 +144,7 @@ SERVER_PORT=8090 java -jar target/backend-product-service.jar
 ```
 
 ### 4. Create New Product
-- **URL:** `POST /api/products`
+- **URL:** `POST /` *(exposed externally as `POST /api/products`)*
 - **Headers:** `Content-Type: application/json`
 - **Request Body:**
 ```json
@@ -158,9 +158,18 @@ SERVER_PORT=8090 java -jar target/backend-product-service.jar
 ```
 - **Response:** `201 Created`
 
-### 5. Update Stock
-- **URL:** `PUT /api/products/{id}/stock?quantity=2`
+### 5. Update Product
+- **URL:** `PUT /{id}` *(exposed externally as `PUT /api/products/{id}`)*
+- **Headers:** `Content-Type: application/json`
+- **Response:** `200 OK` or `404 Not Found`
+
+### 6. Update Stock
+- **URL:** `PUT /{id}/stock?quantity=2` *(exposed externally as `PUT /api/products/{id}/stock?quantity=2`)*
 - **Response:** `200 OK`
+
+### 7. Delete Product
+- **URL:** `DELETE /{id}` *(exposed externally as `DELETE /api/products/{id}`)*
+- **Response:** `204 No Content` or `404 Not Found`
 
 ---
 

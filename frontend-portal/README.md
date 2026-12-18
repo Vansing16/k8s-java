@@ -132,12 +132,15 @@ node server.js
 ```
 
 ### 3. Products Proxy
-- `GET /api/products` &rarr; Forwards to `${PRODUCT_SERVICE_URL}/api/products`
-- `POST /api/products` &rarr; Forwards to `${PRODUCT_SERVICE_URL}/api/products`
+- `GET /api/products` &rarr; Forwards to `${PRODUCT_SERVICE_URL}/`
+- `POST /api/products` &rarr; Forwards to `${PRODUCT_SERVICE_URL}/`
+- `GET / PUT / DELETE /api/products/{id}` &rarr; Forwards to `${PRODUCT_SERVICE_URL}/{id}`
 
 ### 4. Orders Proxy
-- `GET /api/orders` &rarr; Forwards to `${ORDER_SERVICE_URL}/api/orders`
-- `POST /api/orders` &rarr; Forwards to `${ORDER_SERVICE_URL}/api/orders`
+- `GET /api/orders` &rarr; Forwards to `${ORDER_SERVICE_URL}/`
+- `POST /api/orders` &rarr; Forwards to `${ORDER_SERVICE_URL}/`
+- `GET / PUT / DELETE /api/orders/{id}` &rarr; Forwards to `${ORDER_SERVICE_URL}/{id}`
+- `PATCH /api/orders/{id}/status` &rarr; Forwards to `${ORDER_SERVICE_URL}/{id}/status`
 
 ---
 

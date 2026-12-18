@@ -115,7 +115,7 @@ SERVER_PORT=8092 java -jar build/libs/backend-order-service-1.0.0.jar
 ```
 
 ### 2. Get All Orders
-- **URL:** `GET /api/orders`
+- **URL:** `GET /` *(exposed externally as `GET /api/orders` via NGINX Ingress / BFF)*
 - **Response:** `200 OK`
 ```json
 [
@@ -140,11 +140,11 @@ SERVER_PORT=8092 java -jar build/libs/backend-order-service-1.0.0.jar
 ```
 
 ### 3. Get Order By ID
-- **URL:** `GET /api/orders/{id}`
+- **URL:** `GET /{id}` *(exposed externally as `GET /api/orders/{id}`)*
 - **Response:** `200 OK` or `404 Not Found`
 
 ### 4. Create New Order
-- **URL:** `POST /api/orders`
+- **URL:** `POST /` *(exposed externally as `POST /api/orders`)*
 - **Headers:** `Content-Type: application/json`
 - **Request Body:**
 ```json
@@ -182,9 +182,18 @@ SERVER_PORT=8092 java -jar build/libs/backend-order-service-1.0.0.jar
 }
 ```
 
-### 5. Update Order Status
-- **URL:** `PATCH /api/orders/{id}/status?status=COMPLETED`
+### 5. Update Order
+- **URL:** `PUT /{id}` *(exposed externally as `PUT /api/orders/{id}`)*
+- **Headers:** `Content-Type: application/json`
+- **Response:** `200 OK` or `404 Not Found`
+
+### 6. Update Order Status
+- **URL:** `PATCH /{id}/status?status=COMPLETED` *(exposed externally as `PATCH /api/orders/{id}/status?status=COMPLETED`)*
 - **Response:** `200 OK`
+
+### 7. Delete Order
+- **URL:** `DELETE /{id}` *(exposed externally as `DELETE /api/orders/{id}`)*
+- **Response:** `204 No Content` or `404 Not Found`
 
 ---
 

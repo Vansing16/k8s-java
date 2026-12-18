@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('http');
 const app = require('../server');
+const config = require('../config');
 
 test('Frontend Portal Test Suite', async (t) => {
   let server;
@@ -106,5 +107,85 @@ test('Frontend Portal Test Suite', async (t) => {
 
     const delRes = await fetch(`${baseUrl}/api/orders/501`, { method: 'DELETE' });
     assert.equal(delRes.status, 502);
+  });
+
+  await t.test('Proxies /api/products and /api/orders to root / paths on upstream services', async () => {
+    const productRequests = [];
+    const orderRequests = [];
+
+    const createMockServer = (log) => http.createServer((req, res) => {
+      log.push({ method: req.method, url: req.url });
+      if (req.url === '/actuator/health') {
+        res.writeHead(200, { 'Content-Type': 'application/json', Connection: 'close' });
+        return res.end(JSON.stringify({ status: 'UP' }));
+      }
+      if (req.method === 'DELETE') {
+        res.writeHead(204, { Connection: 'close' });
+        return res.end();
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json', Connection: 'close' });
+      return res.end(JSON.stringify({ method: req.method, path: req.url }));
+    });
+
+    const mockProductServer = createMockServer(productRequests);
+    const mockOrderServer = createMockServer(orderRequests);
+
+    await new Promise((resolve) => mockProductServer.listen(0, '127.0.0.1', resolve));
+    await new Promise((resolve) => mockOrderServer.listen(0, '127.0.0.1', resolve));
+
+    const origProductUrl = config.productServiceUrl;
+    const origOrderUrl = config.orderServiceUrl;
+    config.productServiceUrl = `http://127.0.0.1:${mockProductServer.address().port}/`;
+    config.orderServiceUrl = `http://127.0.0.1:${mockOrderServer.address().port}/`;
+
+    try {
+      const prodList = await fetch(`${baseUrl}/api/products`);
+      assert.equal(prodList.status, 200);
+      assert.deepEqual(await prodList.json(), { method: 'GET', path: '/' });
+
+      const prodPut = await fetch(`${baseUrl}/api/products/1`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Test', price: 10, stock: 5 })
+      });
+      assert.equal(prodPut.status, 200);
+      assert.deepEqual(await prodPut.json(), { method: 'PUT', path: '/1' });
+
+      const prodDel = await fetch(`${baseUrl}/api/products/1`, { method: 'DELETE' });
+      assert.equal(prodDel.status, 204);
+
+      const orderList = await fetch(`${baseUrl}/api/orders`);
+      assert.equal(orderList.status, 200);
+      assert.deepEqual(await orderList.json(), { method: 'GET', path: '/' });
+
+      const orderPatch = await fetch(`${baseUrl}/api/orders/501/status?status=COMPLETED`, {
+        method: 'PATCH'
+      });
+      assert.equal(orderPatch.status, 200);
+      assert.deepEqual(await orderPatch.json(), { method: 'PATCH', path: '/501/status?status=COMPLETED' });
+
+      const statusRes = await fetch(`${baseUrl}/api/status`);
+      assert.equal(statusRes.status, 200);
+      const statusBody = await statusRes.json();
+      assert.equal(statusBody.productService.status, 'UP');
+      assert.equal(statusBody.orderService.status, 'UP');
+
+      assert.deepEqual(productRequests, [
+        { method: 'GET', url: '/' },
+        { method: 'PUT', url: '/1' },
+        { method: 'DELETE', url: '/1' },
+        { method: 'GET', url: '/actuator/health' }
+      ]);
+      assert.deepEqual(orderRequests, [
+        { method: 'GET', url: '/' },
+        { method: 'PATCH', url: '/501/status?status=COMPLETED' },
+        { method: 'GET', url: '/actuator/health' }
+      ]);
+    } finally {
+      config.productServiceUrl = origProductUrl;
+      config.orderServiceUrl = origOrderUrl;
+      await new Promise((resolve) => mockProductServer.close(resolve));
+      await new Promise((resolve) => mockOrderServer.close(resolve));
+    }
   });
 });
